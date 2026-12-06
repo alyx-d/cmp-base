@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 /**
  * 所有平台共享的 UI 入口。
  *
- * Kotlin 2.4.21 / Compose Multiplatform 1.13.0-rc01
+ * Kotlin 2.4.21 / Compose Multiplatform 1.13.0
  */
 @Composable
 fun App() {
@@ -65,7 +65,7 @@ fun App() {
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            text = "Kotlin 2.4.21 · Compose 1.13.0-rc01",
+                            text = "Kotlin 2.4.21 · Compose 1.13.0",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Spacer(Modifier.height(4.dp))

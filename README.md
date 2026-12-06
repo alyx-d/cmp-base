@@ -5,14 +5,14 @@ Compose Multiplatform 起步工程，一套 Kotlin 代码同时构建 **Android 
 | 组件 | 版本 |
 | --- | --- |
 | Kotlin | **2.4.21** |
-| Compose Multiplatform | **1.13.0-rc01** |
+| Compose Multiplatform | **1.13.0** |
 | AndroidX Compose BOM | **2026.11.01**（仅约束 Android 侧，见下方说明） |
 | Android Gradle Plugin | 9.2.1（编译 SDK 37.1） |
 | Gradle | 9.5.0 **-all**（wrapper，腾讯云镜像分发，含源码与文档） |
 | JDK | 17+（本机使用 25 运行 Gradle，产物 bytecode 为 17） |
 
-> 说明：截至 2026-11，Compose Multiplatform 1.13 线上只发布到 `1.13.0-rc01`（Jetpack Compose 1.13 已 stable），
-> 因此这里锁定 `1.13.0-rc01`；正式版发布后只需改 `gradle/libs.versions.toml` 里的 `compose` 一行。
+> 说明：Compose Multiplatform **1.13.0** 正式版已于 2026-12-01 发布，本项目已从 `1.13.0-rc01` 升级到正式版。
+> Kotlin 2.4.21、minSdk 26、compileSdk 37.1 均满足该版本要求。
 
 ### 关于 compose-bom
 
@@ -23,7 +23,7 @@ Compose Multiplatform 起步工程，一套 Kotlin 代码同时构建 **Android 
 - 所以 `commonMain` 仍用 JetBrains 坐标（`org.jetbrains.compose.*`，一套坐标覆盖四端）。
 - BOM 的实际作用是统一 **Android 侧的 androidx 传递依赖版本**：本项目实测把传递进来的
   `ui:1.10.0/1.11.0-rc01/1.12.0` 全部提升到 `1.13.0`、`material3:1.3.1` 提升到 `1.5.0`，
-  与 CMP 1.13.0-rc01 内部要求的版本一致。
+  与 CMP 1.13.0 内部要求的版本一致。
 - 注意 `platform()` 扩展在 KMP 的 `sourceSets { }` 里不可用（`Unresolved reference 'platform'`），
   只能在普通 Android 模块的 `dependencies { }` 中使用。
 
