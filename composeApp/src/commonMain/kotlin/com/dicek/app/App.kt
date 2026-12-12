@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.dicek.app.theme.AppTheme
+import com.dicek.app.theme.LocalThemeAppearance
+import com.dicek.app.theme.LocalThemeController
+import com.dicek.app.theme.ThemeAppearance
+import com.dicek.app.theme.ThemeMode
 
 /**
  * 所有平台共享的 UI 入口。
@@ -31,7 +39,7 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun App() {
-    MaterialTheme {
+    AppTheme {
         var count by remember { mutableIntStateOf(0) }
 
         Surface(
@@ -57,6 +65,8 @@ fun App() {
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
+                Spacer(Modifier.height(16.dp))
+                ThemeModeSwitcher()
                 Spacer(Modifier.height(24.dp))
 
                 Card(modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
@@ -82,6 +92,39 @@ fun App() {
             }
         }
     }
+}
+
+@Composable
+private fun ThemeModeSwitcher() {
+    val controller = LocalThemeController.current
+    val appearance = LocalThemeAppearance.current
+    val modes = ThemeMode.builtIn
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
+            modes.forEachIndexed { index, mode ->
+                SegmentedButton(
+                    selected = controller.mode == mode,
+                    onClick = { controller.select(mode) },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
+                    icon = {},
+                    label = { Text(mode.switchLabel()) },
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = "当前外观：${if (appearance == ThemeAppearance.Dark) "深色" else "浅色"}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private fun ThemeMode.switchLabel(): String = when (this) {
+    ThemeMode.System -> "跟随系统"
+    ThemeMode.Light -> "浅色"
+    ThemeMode.Dark -> "深色"
 }
 
 /** 各平台自行实现，用于在界面上展示当前运行环境。 */
