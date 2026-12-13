@@ -31,16 +31,20 @@ import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
 import com.dicek.app.navigation.RouteFeature
 import com.dicek.app.navigation.RouteInterceptor
+import com.dicek.app.storage.InMemoryKeyValueStorage
+import com.dicek.app.storage.KeyValueStorage
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
 import kotlinx.serialization.modules.subclass
 
 /**
- * 轻量认证会话状态，供 [AuthInterceptor] 和认证相关页面共享。
+ * 轻量认证会话状态，供 [AuthInterceptor] 和认证相关页面共享，并通过 [KeyValueStorage] 持久化。
  */
 @Stable
-class AuthSession {
-    var username by mutableStateOf<String?>(null)
+class AuthSession(
+    private val storage: KeyValueStorage = InMemoryKeyValueStorage(),
+) {
+    var username by mutableStateOf(storage.getString(KEY_USERNAME))
         private set
 
     val isLoggedIn: Boolean
@@ -48,10 +52,16 @@ class AuthSession {
 
     fun login(name: String = "DemoUser") {
         username = name
+        storage.putString(KEY_USERNAME, name)
     }
 
     fun logout() {
         username = null
+        storage.remove(KEY_USERNAME)
+    }
+
+    private companion object {
+        const val KEY_USERNAME = "auth_username"
     }
 }
 

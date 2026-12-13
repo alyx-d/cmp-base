@@ -13,7 +13,10 @@ import com.dicek.app.features.settings.SettingsFeature
 import com.dicek.app.navigation.AppNavHost
 import com.dicek.app.navigation.LoggingRouteInterceptor
 import com.dicek.app.navigation.RouteRegistry
+import com.dicek.app.storage.createPlatformStorage
 import com.dicek.app.theme.AppTheme
+import com.dicek.app.theme.PersistentThemeStorage
+import com.dicek.app.theme.rememberThemeController
 
 /**
  * 所有平台共享的 UI 入口。
@@ -22,8 +25,13 @@ import com.dicek.app.theme.AppTheme
  */
 @Composable
 fun App() {
-    AppTheme {
-        val authSession = remember { AuthSession() }
+    val storage = remember { createPlatformStorage() }
+    val themeController = rememberThemeController(
+        storage = remember(storage) { PersistentThemeStorage(storage) },
+    )
+
+    AppTheme(controller = themeController) {
+        val authSession = remember(storage) { AuthSession(storage) }
         val registry = remember(authSession) {
             RouteRegistry(
                 features = listOf(
