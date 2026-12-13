@@ -29,6 +29,7 @@ import androidx.navigation3.runtime.NavKey
 import com.dicek.app.features.home.HomeRoute
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
+import com.dicek.app.navigation.ParsedRouteUrl
 import com.dicek.app.navigation.RouteFeature
 import com.dicek.app.navigation.RouteInterceptor
 import com.dicek.app.storage.InMemoryKeyValueStorage
@@ -98,6 +99,18 @@ class AuthFeature(
     override fun PolymorphicModuleBuilder<NavKey>.registerSerializers() {
         subclass(ProfileRoute::class)
         subclass(LoginRoute::class)
+    }
+
+    override fun encodeUrl(route: AppRoute): String? = when (route) {
+        is ProfileRoute -> "/profile"
+        is LoginRoute -> "/login"
+        else -> null
+    }
+
+    override fun decodeUrl(url: ParsedRouteUrl): AppRoute? = when (url.path) {
+        "/profile" -> ProfileRoute
+        "/login" -> LoginRoute()
+        else -> null
     }
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {

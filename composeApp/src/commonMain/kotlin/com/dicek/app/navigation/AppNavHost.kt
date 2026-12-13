@@ -21,8 +21,9 @@ import androidx.navigation3.ui.NavDisplay
  * 基于 Navigation 3 的应用路由宿主。
  *
  * 负责：
- * - 创建可保存/恢复的 [rememberNavBackStack]
+ * - 创建可保存/恢复的 [rememberNavBackStack]（Web 端支持从浏览器初始 URL 还原栈）
  * - 注入 [LocalNavigator] 供子页面使用
+ * - 双向同步 Web 端地址栏与浏览器历史栈（[BrowserHistorySync]）
  * - 配置 [DialogSceneStrategy] 以支持弹窗型路由
  * - 提供默认转场动画（单个路由也可通过 `NavEntry` metadata 覆盖）
  */
@@ -32,9 +33,26 @@ fun AppNavHost(
     startRoute: AppRoute,
     modifier: Modifier = Modifier,
 ) {
+    val initialRoutes = remember(registry, startRoute) {
+        val browserUrl = readInitialBrowserUrl()
+        val decoded = browserUrl?.let { registry.decodeUrl(it) }
+        val resolved = decoded?.let {
+            registry.resolveWithInterceptors(
+                initial = it,
+                current = startRoute,
+                backStackSize = 1,
+            )
+        }
+        if (resolved != null && resolved != startRoute) {
+            arrayOf<NavKey>(startRoute, resolved)
+        } else {
+            arrayOf<NavKey>(startRoute)
+        }
+    }
+
     val backStack = rememberNavBackStack(
         configuration = registry.savedStateConfiguration,
-        startRoute,
+        *initialRoutes,
     )
     val navigator = remember(backStack, registry.interceptors) {
         Navigator(
@@ -48,6 +66,12 @@ fun AppNavHost(
     val dialogStrategy = remember { DialogSceneStrategy<NavKey>() }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
+        BrowserHistorySync(
+            registry = registry,
+            navigator = navigator,
+            startRoute = startRoute,
+        )
+
         NavDisplay(
             backStack = backStack,
             onBack = { navigator.pop() },

@@ -36,7 +36,9 @@ import com.dicek.app.feedback.LocalFeedbackController
 import com.dicek.app.logging.AppLogger
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
+import com.dicek.app.navigation.ParsedRouteUrl
 import com.dicek.app.navigation.RouteFeature
+import com.dicek.app.navigation.encodeUrlComponent
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
@@ -104,6 +106,20 @@ class DetailViewModel(
 object DetailFeature : RouteFeature {
     override fun PolymorphicModuleBuilder<NavKey>.registerSerializers() {
         subclass(DetailRoute::class)
+    }
+
+    override fun encodeUrl(route: AppRoute): String? {
+        if (route !is DetailRoute) return null
+        return "/detail/${encodeUrlComponent(route.itemId)}" +
+            "?title=${encodeUrlComponent(route.title)}&depth=${route.depth}"
+    }
+
+    override fun decodeUrl(url: ParsedRouteUrl): AppRoute? {
+        if (url.segments.firstOrNull() != "detail") return null
+        val itemId = url.segments.getOrNull(1)?.takeIf { it.isNotBlank() } ?: return null
+        val title = url.query["title"]?.takeIf { it.isNotBlank() } ?: "详情 $itemId"
+        val depth = url.query["depth"]?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+        return DetailRoute(itemId = itemId, title = title, depth = depth)
     }
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {

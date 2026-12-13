@@ -37,6 +37,7 @@ import com.dicek.app.logging.DefaultLogFormatter
 import com.dicek.app.logging.LogLevel
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
+import com.dicek.app.navigation.ParsedRouteUrl
 import com.dicek.app.navigation.RouteFeature
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
@@ -49,6 +50,12 @@ object LogViewerFeature : RouteFeature {
     override fun PolymorphicModuleBuilder<NavKey>.registerSerializers() {
         subclass(LogViewerRoute::class)
     }
+
+    override fun encodeUrl(route: AppRoute): String? =
+        if (route is LogViewerRoute) "/logs" else null
+
+    override fun decodeUrl(url: ParsedRouteUrl): AppRoute? =
+        if (url.path == "/logs") LogViewerRoute else null
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {
         entry<LogViewerRoute> {

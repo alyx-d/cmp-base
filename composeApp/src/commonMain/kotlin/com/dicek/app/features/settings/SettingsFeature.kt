@@ -25,6 +25,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
+import com.dicek.app.navigation.ParsedRouteUrl
 import com.dicek.app.navigation.RouteFeature
 import com.dicek.app.theme.ThemeModeSwitcher
 import kotlinx.serialization.Serializable
@@ -41,6 +42,18 @@ object SettingsFeature : RouteFeature {
     override fun PolymorphicModuleBuilder<NavKey>.registerSerializers() {
         subclass(SettingsRoute::class)
         subclass(AboutDialogRoute::class)
+    }
+
+    override fun encodeUrl(route: AppRoute): String? = when (route) {
+        is SettingsRoute -> "/settings"
+        is AboutDialogRoute -> "/about"
+        else -> null
+    }
+
+    override fun decodeUrl(url: ParsedRouteUrl): AppRoute? = when (url.path) {
+        "/settings" -> SettingsRoute
+        "/about" -> AboutDialogRoute
+        else -> null
     }
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {

@@ -40,6 +40,7 @@ import com.dicek.app.features.settings.AboutDialogRoute
 import com.dicek.app.features.settings.SettingsRoute
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
+import com.dicek.app.navigation.ParsedRouteUrl
 import com.dicek.app.navigation.RouteFeature
 import com.dicek.app.platformName
 import com.dicek.app.theme.ThemeModeSwitcher
@@ -54,6 +55,12 @@ object HomeFeature : RouteFeature {
     override fun PolymorphicModuleBuilder<NavKey>.registerSerializers() {
         subclass(HomeRoute::class)
     }
+
+    override fun encodeUrl(route: AppRoute): String? =
+        if (route is HomeRoute) "/" else null
+
+    override fun decodeUrl(url: ParsedRouteUrl): AppRoute? =
+        if (url.path == "/") HomeRoute else null
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {
         entry<HomeRoute> {

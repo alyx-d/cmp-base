@@ -164,6 +164,11 @@ class FoundationTest {
             assertEquals(LogLevel.WARN, AppLogger.minLevel)
             assertTrue(httpClient.toString().isNotEmpty())
             assertTrue(registry.interceptors.isNotEmpty())
+
+            val detail = DetailRoute(itemId = "item-1", title = "详情测试 #1", depth = 2)
+            val encoded = registry.encodeUrl(detail)
+            assertEquals(detail, registry.decodeUrl("#$encoded"))
+            assertEquals(HomeRoute, registry.decodeUrl("#/"))
         } finally {
             app.close()
             AppLogger.setMinLevel(LogLevel.VERBOSE)

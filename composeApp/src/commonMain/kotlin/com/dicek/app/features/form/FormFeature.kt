@@ -44,6 +44,7 @@ import com.dicek.app.feedback.LocalFeedbackController
 import com.dicek.app.logging.AppLogger
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
+import com.dicek.app.navigation.ParsedRouteUrl
 import com.dicek.app.navigation.RouteFeature
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
@@ -131,6 +132,12 @@ object FormFeature : RouteFeature {
     override fun PolymorphicModuleBuilder<NavKey>.registerSerializers() {
         subclass(FormRoute::class)
     }
+
+    override fun encodeUrl(route: AppRoute): String? =
+        if (route is FormRoute) "/form" else null
+
+    override fun decodeUrl(url: ParsedRouteUrl): AppRoute? =
+        if (url.path == "/form") FormRoute else null
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {
         entry<FormRoute> {

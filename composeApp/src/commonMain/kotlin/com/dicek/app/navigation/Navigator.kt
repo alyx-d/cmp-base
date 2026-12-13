@@ -75,6 +75,15 @@ class Navigator(
         backStack.add(resolved)
     }
 
+    /**
+     * 用浏览器的栈目标替换整个返回栈（供 Web `popstate` / `hashchange` 同步调用，不额外触发拦截器重复跳转）。
+     */
+    internal fun syncFromBrowser(routes: List<AppRoute>) {
+        if (routes.isEmpty()) return
+        backStack.clear()
+        backStack.addAll(routes)
+    }
+
     private fun resolveWithInterceptors(initial: AppRoute): AppRoute? {
         var currentTarget = initial
         for (interceptor in interceptors) {
