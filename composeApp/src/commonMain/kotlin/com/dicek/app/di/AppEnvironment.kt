@@ -32,5 +32,14 @@ data class AppEnvironment(
             minLogLevel = LogLevel.WARN,
             enableDebugTools = false,
         )
+
+        fun fromName(name: String?): AppEnvironment = when (name?.trim()?.lowercase()) {
+            "prod", "production", "release" -> Prod
+            "staging", "stage", "pre" -> Staging
+            else -> Dev
+        }
     }
 }
+
+/** 按各平台运行时特征（Debug 标记 / JVM 参数 / Info.plist / 域名）自动解析默认环境。 */
+expect fun defaultAppEnvironment(): AppEnvironment

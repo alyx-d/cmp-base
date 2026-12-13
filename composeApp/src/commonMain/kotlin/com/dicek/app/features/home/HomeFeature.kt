@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.dicek.app.di.AppEnvironment
 import com.dicek.app.features.auth.ProfileRoute
 import com.dicek.app.features.detail.DetailRoute
 import com.dicek.app.features.form.FormRoute
@@ -48,6 +49,7 @@ import com.dicek.app.theme.ThemeModeSwitcher
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
 import kotlinx.serialization.modules.subclass
+import org.koin.compose.koinInject
 
 @Serializable
 data object HomeRoute : AppRoute
@@ -175,8 +177,10 @@ private fun HomeScreen(
                 OutlinedButton(onClick = onOpenAboutDialog) {
                     Text(strings.navDialog)
                 }
-                OutlinedButton(onClick = onOpenLogViewer) {
-                    Text(strings.navLogs)
+                if (koinInject<AppEnvironment>().enableDebugTools) {
+                    OutlinedButton(onClick = onOpenLogViewer) {
+                        Text(strings.navLogs)
+                    }
                 }
                 FilledTonalButton(onClick = onOpenForm) {
                     Text(strings.navForm)

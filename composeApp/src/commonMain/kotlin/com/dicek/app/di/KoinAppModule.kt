@@ -38,7 +38,7 @@ import org.koin.core.annotation.Single
 @ComponentScan("com.dicek.app")
 class KoinAppModule {
     @Single
-    fun provideEnvironment(): AppEnvironment = AppEnvironment.Dev
+    fun provideEnvironment(): AppEnvironment = defaultAppEnvironment()
 
     @Single
     fun provideDispatchers(): AppDispatchers = DefaultAppDispatchers
