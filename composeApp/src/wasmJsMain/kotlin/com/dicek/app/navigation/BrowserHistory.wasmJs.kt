@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.dicek.app.i18n.AppStrings
 import kotlin.js.ExperimentalWasmJsInterop
 
 actual fun readInitialBrowserUrl(): String? =
@@ -17,10 +18,23 @@ actual fun BrowserHistorySync(
     registry: RouteRegistry,
     navigator: Navigator,
     startRoute: AppRoute,
+    strings: AppStrings,
 ) {
     var syncingFromBrowser by remember { mutableStateOf(false) }
     var initialized by remember { mutableStateOf(false) }
     val currentEntries = navigator.entries
+    val topRoute = navigator.currentRoute
+
+    // 同步浏览器标签页标题（路由或语言切换时实时更新）
+    LaunchedEffect(topRoute, strings) {
+        val route = topRoute ?: return@LaunchedEffect
+        val pageTitle = registry.titleFor(route, strings)
+        val fullTitle = when {
+            pageTitle == null || pageTitle == strings.appTitle -> strings.appTitle
+            else -> "$pageTitle · ${strings.appTitle}"
+        }
+        setDocumentTitle(fullTitle)
+    }
 
     // 应用内栈变化 -> 同步到浏览器地址栏与 History
     LaunchedEffect(currentEntries) {
@@ -28,8 +42,8 @@ actual fun BrowserHistorySync(
             syncingFromBrowser = false
             return@LaunchedEffect
         }
-        val topRoute = navigator.currentRoute ?: return@LaunchedEffect
-        val encodedPath = registry.encodeUrl(topRoute) ?: return@LaunchedEffect
+        val route = navigator.currentRoute ?: return@LaunchedEffect
+        val encodedPath = registry.encodeUrl(route) ?: return@LaunchedEffect
         val targetHash = "#$encodedPath"
         val currentHash = getWindowLocationHash()
 
@@ -73,6 +87,10 @@ actual fun BrowserHistorySync(
 
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun getWindowLocationHash(): String = js("window.location.hash || ''")
+
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun setDocumentTitle(title: String): Unit =
+    js("document.title = title")
 
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun pushBrowserHash(hash: String): Unit =

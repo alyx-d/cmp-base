@@ -15,7 +15,9 @@ import com.dicek.app.features.detail.DetailRoute
 import com.dicek.app.features.home.HomeRoute
 import com.dicek.app.feedback.FeedbackController
 import com.dicek.app.i18n.AppLanguage
+import com.dicek.app.i18n.EnStrings
 import com.dicek.app.i18n.LanguageController
+import com.dicek.app.i18n.ZhStrings
 import com.dicek.app.logging.AppLogger
 import com.dicek.app.logging.DefaultLogFormatter
 import com.dicek.app.logging.InMemoryLogSink
@@ -171,6 +173,8 @@ class FoundationTest {
             val encoded = registry.encodeUrl(detail)
             assertEquals(detail, registry.decodeUrl("#$encoded"))
             assertEquals(HomeRoute, registry.decodeUrl("#/"))
+            assertEquals("详情测试 #1", registry.titleFor(detail, ZhStrings))
+            assertEquals("Settings & BackStack", registry.titleFor(com.dicek.app.features.settings.SettingsRoute, EnStrings))
 
             val langController = LanguageController(storage = koin.get())
             assertEquals(AppLanguage.System, langController.language)

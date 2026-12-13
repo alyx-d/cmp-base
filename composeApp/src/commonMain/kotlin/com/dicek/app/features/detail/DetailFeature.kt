@@ -33,6 +33,7 @@ import com.dicek.app.coroutines.AppDispatchers
 import com.dicek.app.di.AppEnvironment
 import com.dicek.app.features.home.HomeRoute
 import com.dicek.app.feedback.LocalFeedbackController
+import com.dicek.app.i18n.AppStrings
 import com.dicek.app.logging.AppLogger
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
@@ -122,6 +123,9 @@ object DetailFeature : RouteFeature {
         val depth = url.query["depth"]?.toIntOrNull()?.coerceAtLeast(1) ?: 1
         return DetailRoute(itemId = itemId, title = title, depth = depth)
     }
+
+    override fun titleFor(route: AppRoute, strings: AppStrings): String? =
+        if (route is DetailRoute) route.title else null
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {
         entry<DetailRoute> { route ->

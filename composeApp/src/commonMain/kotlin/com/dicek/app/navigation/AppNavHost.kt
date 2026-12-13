@@ -16,6 +16,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
+import com.dicek.app.i18n.appStrings
 
 /**
  * 基于 Navigation 3 的应用路由宿主。
@@ -70,6 +71,7 @@ fun AppNavHost(
             registry = registry,
             navigator = navigator,
             startRoute = startRoute,
+            strings = appStrings(),
         )
 
         NavDisplay(

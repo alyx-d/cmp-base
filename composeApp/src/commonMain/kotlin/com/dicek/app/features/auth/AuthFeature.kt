@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.dicek.app.features.home.HomeRoute
+import com.dicek.app.i18n.AppStrings
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
 import com.dicek.app.navigation.ParsedRouteUrl
@@ -110,6 +111,12 @@ class AuthFeature(
     override fun decodeUrl(url: ParsedRouteUrl): AppRoute? = when (url.path) {
         "/profile" -> ProfileRoute
         "/login" -> LoginRoute()
+        else -> null
+    }
+
+    override fun titleFor(route: AppRoute, strings: AppStrings): String? = when (route) {
+        is ProfileRoute -> strings.navProfile
+        is LoginRoute -> "登录"
         else -> null
     }
 

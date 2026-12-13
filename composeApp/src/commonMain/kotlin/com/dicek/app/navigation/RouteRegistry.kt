@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.dicek.app.i18n.AppStrings
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -116,6 +117,8 @@ interface RouteFeature {
     fun encodeUrl(route: AppRoute): String? = null
 
     fun decodeUrl(url: ParsedRouteUrl): AppRoute? = null
+
+    fun titleFor(route: AppRoute, strings: AppStrings): String? = null
 }
 
 /**
@@ -153,6 +156,9 @@ class RouteRegistry(
         val parsed = ParsedRouteUrl.parse(rawUrl)
         return features.firstNotNullOfOrNull { it.decodeUrl(parsed) }
     }
+
+    fun titleFor(route: AppRoute, strings: AppStrings): String? =
+        features.firstNotNullOfOrNull { it.titleFor(route, strings) }
 
     fun resolveWithInterceptors(
         initial: AppRoute,

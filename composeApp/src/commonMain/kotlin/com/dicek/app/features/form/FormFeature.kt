@@ -41,6 +41,7 @@ import androidx.navigation3.runtime.NavKey
 import com.dicek.app.architecture.BaseViewModel
 import com.dicek.app.coroutines.AppDispatchers
 import com.dicek.app.feedback.LocalFeedbackController
+import com.dicek.app.i18n.AppStrings
 import com.dicek.app.logging.AppLogger
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
@@ -138,6 +139,9 @@ object FormFeature : RouteFeature {
 
     override fun decodeUrl(url: ParsedRouteUrl): AppRoute? =
         if (url.path == "/form") FormRoute else null
+
+    override fun titleFor(route: AppRoute, strings: AppStrings): String? =
+        if (route is FormRoute) strings.navForm else null
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {
         entry<FormRoute> {

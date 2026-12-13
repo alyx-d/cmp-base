@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.dicek.app.i18n.AppStrings
 import com.dicek.app.logging.AppLogger
 import com.dicek.app.logging.DefaultLogFormatter
 import com.dicek.app.logging.LogLevel
@@ -56,6 +57,9 @@ object LogViewerFeature : RouteFeature {
 
     override fun decodeUrl(url: ParsedRouteUrl): AppRoute? =
         if (url.path == "/logs") LogViewerRoute else null
+
+    override fun titleFor(route: AppRoute, strings: AppStrings): String? =
+        if (route is LogViewerRoute) strings.navLogs else null
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {
         entry<LogViewerRoute> {

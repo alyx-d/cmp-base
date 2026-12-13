@@ -39,6 +39,7 @@ import com.dicek.app.features.form.FormRoute
 import com.dicek.app.features.logging.LogViewerRoute
 import com.dicek.app.features.settings.AboutDialogRoute
 import com.dicek.app.features.settings.SettingsRoute
+import com.dicek.app.i18n.AppStrings
 import com.dicek.app.i18n.appStrings
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
@@ -64,6 +65,9 @@ object HomeFeature : RouteFeature {
 
     override fun decodeUrl(url: ParsedRouteUrl): AppRoute? =
         if (url.path == "/") HomeRoute else null
+
+    override fun titleFor(route: AppRoute, strings: AppStrings): String? =
+        if (route is HomeRoute) strings.appTitle else null
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {
         entry<HomeRoute> {

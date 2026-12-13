@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
+import com.dicek.app.i18n.AppStrings
 import com.dicek.app.i18n.LanguageSwitcher
 import com.dicek.app.i18n.appStrings
 import com.dicek.app.navigation.AppRoute
@@ -55,6 +56,12 @@ object SettingsFeature : RouteFeature {
     override fun decodeUrl(url: ParsedRouteUrl): AppRoute? = when (url.path) {
         "/settings" -> SettingsRoute
         "/about" -> AboutDialogRoute
+        else -> null
+    }
+
+    override fun titleFor(route: AppRoute, strings: AppStrings): String? = when (route) {
+        is SettingsRoute -> strings.settingsTitle
+        is AboutDialogRoute -> strings.navDialog
         else -> null
     }
 
