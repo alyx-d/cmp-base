@@ -47,6 +47,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.InjectedParam
 import org.koin.core.annotation.KoinViewModel
 import org.koin.core.parameter.parametersOf
+import kotlin.time.Duration.Companion.milliseconds
 
 @Serializable
 data class DetailRoute(
@@ -91,7 +92,7 @@ class DetailViewModel(
         updateState { copy(isSyncing = true) }
         launchIO {
             logger.d { "开始异步同步 itemId=${currentState.route.itemId}" }
-            delay(400)
+            delay(400.milliseconds)
             updateState { copy(isSyncing = false, noteCount = noteCount + 1) }
             sendEffect(DetailEffect.ShowMessage("同步完成：${currentState.route.itemId}"))
         }

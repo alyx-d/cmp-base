@@ -13,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -41,6 +43,7 @@ fun LanguageSwitcher(modifier: Modifier = Modifier) {
                 SegmentedButton(
                     selected = controller.language == lang,
                     onClick = { controller.select(lang) },
+                    modifier = Modifier.pointerHoverIcon(PointerIcon.Hand),
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = languages.size),
                     icon = {},
                     label = { Text(label) },
