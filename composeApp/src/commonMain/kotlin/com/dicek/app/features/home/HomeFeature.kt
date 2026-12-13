@@ -2,8 +2,9 @@ package com.dicek.app.features.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.dicek.app.features.auth.ProfileRoute
 import com.dicek.app.features.detail.DetailRoute
+import com.dicek.app.features.form.FormRoute
 import com.dicek.app.features.logging.LogViewerRoute
 import com.dicek.app.features.settings.AboutDialogRoute
 import com.dicek.app.features.settings.SettingsRoute
@@ -68,12 +70,12 @@ object HomeFeature : RouteFeature {
                 onOpenSettings = { navigator.navigate(SettingsRoute) },
                 onOpenAboutDialog = { navigator.navigate(AboutDialogRoute) },
                 onOpenLogViewer = { navigator.navigate(LogViewerRoute) },
+                onOpenForm = { navigator.navigate(FormRoute) },
             )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HomeScreen(
     onOpenDetail: (Int) -> Unit,
@@ -81,6 +83,7 @@ private fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenAboutDialog: () -> Unit,
     onOpenLogViewer: () -> Unit,
+    onOpenForm: () -> Unit,
 ) {
     // 使用 rememberSaveable，验证在 Navigation 3 出栈/入栈期间页面状态保持
     var count by rememberSaveable { mutableIntStateOf(0) }
@@ -143,10 +146,13 @@ private fun HomeScreen(
             )
             Spacer(Modifier.height(12.dp))
 
-            FlowRow(
+            FlexBox(
                 modifier = Modifier.widthIn(max = 460.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    justifyContent(FlexJustifyContent.Center)
+                    gap(8.dp)
+                },
             ) {
                 FilledTonalButton(onClick = { onOpenDetail(count) }) {
                     Text("参数路由 (Detail)")
@@ -162,6 +168,9 @@ private fun HomeScreen(
                 }
                 OutlinedButton(onClick = onOpenLogViewer) {
                     Text("日志面板 (LogViewer)")
+                }
+                FilledTonalButton(onClick = onOpenForm) {
+                    Text("输入框示例 (Form)")
                 }
             }
         }

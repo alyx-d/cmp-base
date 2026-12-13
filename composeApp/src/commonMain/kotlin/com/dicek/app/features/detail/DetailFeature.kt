@@ -2,7 +2,9 @@ package com.dicek.app.features.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexJustifyContent
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,18 +20,31 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.dicek.app.architecture.BaseViewModel
+import com.dicek.app.coroutines.AppDispatchers
+import com.dicek.app.di.AppEnvironment
 import com.dicek.app.features.home.HomeRoute
+import com.dicek.app.feedback.LocalFeedbackController
+import com.dicek.app.logging.AppLogger
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
 import com.dicek.app.navigation.RouteFeature
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.PolymorphicModuleBuilder
 import kotlinx.serialization.modules.subclass
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.annotation.InjectedParam
+import org.koin.core.annotation.KoinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Serializable
 data class DetailRoute(
@@ -38,6 +53,54 @@ data class DetailRoute(
     val depth: Int = 1,
 ) : AppRoute
 
+data class DetailUiState(
+    val route: DetailRoute,
+    val envName: String,
+    val noteCount: Int = 0,
+    val isSyncing: Boolean = false,
+)
+
+sealed interface DetailEffect {
+    data class ShowMessage(val text: String) : DetailEffect
+}
+
+/**
+ * 标准业务 ViewModel 模板：
+ * - `@KoinViewModel` 由 Koin Compiler Plugin 自动注册，生命周期绑定到 Navigation 3 `NavEntry`
+ * - `@InjectedParam` 接收强类型路由参数 [DetailRoute]，其余依赖由 Koin 自动注入
+ */
+@KoinViewModel
+class DetailViewModel(
+    @InjectedParam route: DetailRoute,
+    environment: AppEnvironment,
+    dispatchers: AppDispatchers,
+) : BaseViewModel<DetailUiState, DetailEffect>(
+    initialState = DetailUiState(route = route, envName = environment.name),
+    dispatchers = dispatchers,
+) {
+    private val logger = AppLogger.tag("DetailVM")
+
+    fun incrementNote() {
+        updateState { copy(noteCount = noteCount + 1) }
+    }
+
+    fun simulateAsyncSync() {
+        if (currentState.isSyncing) return
+        updateState { copy(isSyncing = true) }
+        launchIO {
+            logger.d { "开始异步同步 itemId=${currentState.route.itemId}" }
+            delay(400)
+            updateState { copy(isSyncing = false, noteCount = noteCount + 1) }
+            sendEffect(DetailEffect.ShowMessage("同步完成：${currentState.route.itemId}"))
+        }
+    }
+
+    override fun onCleared() {
+        logger.d { "DetailViewModel 已销毁 itemId=${currentState.route.itemId}" }
+        super.onCleared()
+    }
+}
+
 object DetailFeature : RouteFeature {
     override fun PolymorphicModuleBuilder<NavKey>.registerSerializers() {
         subclass(DetailRoute::class)
@@ -45,9 +108,25 @@ object DetailFeature : RouteFeature {
 
     override fun EntryProviderScope<NavKey>.registerEntries(navigator: Navigator) {
         entry<DetailRoute> { route ->
+            val viewModel = koinViewModel<DetailViewModel>(key = route.itemId) {
+                parametersOf(route)
+            }
+            val uiState by viewModel.state.collectAsState()
+            val feedback = LocalFeedbackController.current
+
+            LaunchedEffect(viewModel) {
+                viewModel.effects.collect { effect ->
+                    when (effect) {
+                        is DetailEffect.ShowMessage -> feedback.showMessage(effect.text)
+                    }
+                }
+            }
+
             DetailScreen(
-                route = route,
+                uiState = uiState,
                 stackSize = navigator.entries.size,
+                onIncrementNote = viewModel::incrementNote,
+                onSync = viewModel::simulateAsyncSync,
                 onPushNext = {
                     val nextDepth = route.depth + 1
                     navigator.navigate(
@@ -69,12 +148,15 @@ object DetailFeature : RouteFeature {
 
 @Composable
 private fun DetailScreen(
-    route: DetailRoute,
+    uiState: DetailUiState,
     stackSize: Int,
+    onIncrementNote: () -> Unit,
+    onSync: () -> Unit,
     onPushNext: () -> Unit,
     onBack: () -> Unit,
     onBackToHome: () -> Unit,
 ) {
+    val route = uiState.route
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
@@ -97,12 +179,12 @@ private fun DetailScreen(
                         style = MaterialTheme.typography.headlineSmall,
                     )
                     Text(
-                        text = "itemId = ${route.itemId}",
+                        text = "itemId = ${route.itemId} · env = ${uiState.envName}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "当前层级 depth = ${route.depth} · 总栈深度 = $stackSize",
+                        text = "当前层级 depth = ${route.depth} · 总栈深度 = $stackSize · VM 计数 = ${uiState.noteCount}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -111,8 +193,21 @@ private fun DetailScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onPushNext) {
+            FlexBox(
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    justifyContent(FlexJustifyContent.Center)
+                    rowGap(8.dp)
+                    columnGap(10.dp)
+                },
+            ) {
+                Button(onClick = onIncrementNote) {
+                    Text("VM +1")
+                }
+                Button(onClick = onSync, enabled = !uiState.isSyncing) {
+                    Text(if (uiState.isSyncing) "同步中..." else "异步同步 +1")
+                }
+                FilledTonalButton(onClick = onPushNext) {
                     Text("继续入栈")
                 }
                 FilledTonalButton(onClick = onBack) {

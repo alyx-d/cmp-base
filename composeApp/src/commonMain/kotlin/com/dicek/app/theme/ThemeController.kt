@@ -70,18 +70,30 @@ val LocalThemeAppearance = staticCompositionLocalOf<ThemeAppearance> {
     error("ThemeAppearance 未提供。把界面包在 AppTheme 里。")
 }
 
+fun createThemeController(
+    initialMode: ThemeMode = ThemeMode.System,
+    initialPalette: ThemePalette = ThemePalette.Default,
+    storage: ThemeStorage = ThemeStorage.NoOp,
+): ThemeController {
+    val restoredMode = restoreMode(storage.loadModeId(), initialMode)
+    val savedPaletteId = storage.loadPaletteId()
+    val restoredPalette = ThemePalette.builtIn.firstOrNull { it.id == savedPaletteId } ?: initialPalette
+    return ThemeController(
+        initialMode = restoredMode,
+        initialPalette = restoredPalette,
+        storage = storage,
+    )
+}
+
 @Composable
 fun rememberThemeController(
     initialMode: ThemeMode = ThemeMode.System,
     initialPalette: ThemePalette = ThemePalette.Default,
     storage: ThemeStorage = ThemeStorage.NoOp,
 ): ThemeController = remember(storage) {
-    val restoredMode = restoreMode(storage.loadModeId(), initialMode)
-    val savedPaletteId = storage.loadPaletteId()
-    val restoredPalette = ThemePalette.builtIn.firstOrNull { it.id == savedPaletteId } ?: initialPalette
-    ThemeController(
-        initialMode = restoredMode,
-        initialPalette = restoredPalette,
+    createThemeController(
+        initialMode = initialMode,
+        initialPalette = initialPalette,
         storage = storage,
     )
 }

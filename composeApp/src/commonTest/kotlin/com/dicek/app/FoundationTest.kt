@@ -1,21 +1,40 @@
 package com.dicek.app
 
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 import com.dicek.app.architecture.UiState
 import com.dicek.app.architecture.toUiState
+import com.dicek.app.di.AppEnvironment
+import com.dicek.app.di.AppKoinConfiguration
+import com.dicek.app.di.KoinAppModule
+import com.dicek.app.features.auth.AuthInterceptor
+import com.dicek.app.features.auth.AuthSession
+import com.dicek.app.features.auth.LoginRoute
+import com.dicek.app.features.auth.ProfileRoute
+import com.dicek.app.features.detail.DetailRoute
+import com.dicek.app.features.home.HomeRoute
 import com.dicek.app.feedback.FeedbackController
+import com.dicek.app.logging.AppLogger
 import com.dicek.app.logging.DefaultLogFormatter
 import com.dicek.app.logging.InMemoryLogSink
 import com.dicek.app.logging.LogEvent
 import com.dicek.app.logging.LogLevel
+import com.dicek.app.navigation.Navigator
+import com.dicek.app.navigation.RouteRegistry
 import com.dicek.app.network.AppError
 import com.dicek.app.network.AppResult
 import com.dicek.app.network.map
 import com.dicek.app.storage.InMemoryKeyValueStorage
+import com.dicek.app.storage.KeyValueStorage
 import com.dicek.app.theme.PersistentThemeStorage
 import com.dicek.app.theme.ThemeAppearance
 import com.dicek.app.theme.ThemeController
 import com.dicek.app.theme.ThemeMode
 import com.dicek.app.theme.ThemePalette
+import io.ktor.client.HttpClient
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
+import org.koin.plugin.module.dsl.withConfiguration
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -93,5 +112,61 @@ class FoundationTest {
         assertTrue(feedback.isLoading)
         feedback.hideLoading()
         assertFalse(feedback.isLoading)
+    }
+
+    @Test
+    fun navigatorAuthInterceptorAndBackStackWork() {
+        val storage = InMemoryKeyValueStorage()
+        val session = AuthSession(storage)
+        val backStack = NavBackStack<NavKey>(HomeRoute)
+        val navigator = Navigator(
+            backStack = backStack,
+            interceptors = listOf(AuthInterceptor(session)),
+        )
+
+        assertFalse(navigator.canGoBack)
+        assertFalse(navigator.pop())
+
+        // 未登录访问受保护路由，应被重定向到 LoginRoute
+        navigator.navigate(ProfileRoute)
+        assertEquals(LoginRoute(redirectTo = ProfileRoute), navigator.currentRoute)
+
+        // 登录后替换栈顶，直接进入 ProfileRoute
+        session.login("Tester")
+        navigator.replaceTop(ProfileRoute)
+        assertEquals(ProfileRoute, navigator.currentRoute)
+
+        // 继续入栈 DetailRoute，再 popUpTo 回到 HomeRoute
+        navigator.navigate(DetailRoute(itemId = "1", title = "Detail"))
+        assertEquals(3, navigator.entries.size)
+        assertTrue(navigator.popUpTo { it is HomeRoute })
+        assertEquals(listOf(HomeRoute), navigator.entries)
+    }
+
+    @Test
+    fun koinConfigurationResolvesCoreGraphWithTestOverrides() {
+        val app = koinApplication {
+            withConfiguration<AppKoinConfiguration>()
+            modules(
+                module {
+                    single { AppEnvironment.Prod }
+                    single<KeyValueStorage> { InMemoryKeyValueStorage() }
+                },
+            )
+        }
+        try {
+            val koin = app.koin
+            val env = koin.get<AppEnvironment>()
+            val httpClient = koin.get<HttpClient>()
+            val registry = koin.get<RouteRegistry>()
+
+            assertEquals("prod", env.name)
+            assertEquals(LogLevel.WARN, AppLogger.minLevel)
+            assertTrue(httpClient.toString().isNotEmpty())
+            assertTrue(registry.interceptors.isNotEmpty())
+        } finally {
+            app.close()
+            AppLogger.setMinLevel(LogLevel.VERBOSE)
+        }
     }
 }

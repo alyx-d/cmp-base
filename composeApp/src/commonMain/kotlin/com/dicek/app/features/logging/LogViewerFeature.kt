@@ -2,8 +2,8 @@ package com.dicek.app.features.logging
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,7 +59,6 @@ object LogViewerFeature : RouteFeature {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LogViewerScreen(onBack: () -> Unit) {
     var selectedMinLevel by remember { mutableStateOf(LogLevel.VERBOSE) }
@@ -96,9 +95,12 @@ private fun LogViewerScreen(onBack: () -> Unit) {
 
             Spacer(Modifier.height(8.dp))
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            FlexBox(
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    rowGap(4.dp)
+                    columnGap(6.dp)
+                },
             ) {
                 LogLevel.entries.forEach { level ->
                     FilterChip(
@@ -111,9 +113,11 @@ private fun LogViewerScreen(onBack: () -> Unit) {
 
             Spacer(Modifier.height(8.dp))
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            FlexBox(
+                config = {
+                    wrap(FlexWrap.Wrap)
+                    gap(8.dp)
+                },
             ) {
                 Button(
                     onClick = {
