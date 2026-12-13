@@ -1,6 +1,7 @@
 package com.dicek.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import com.dicek.app.features.auth.AuthFeature
 import com.dicek.app.features.auth.AuthInterceptor
@@ -10,6 +11,9 @@ import com.dicek.app.features.home.HomeFeature
 import com.dicek.app.features.home.HomeRoute
 import com.dicek.app.features.logging.LogViewerFeature
 import com.dicek.app.features.settings.SettingsFeature
+import com.dicek.app.feedback.AppFeedbackHost
+import com.dicek.app.feedback.FeedbackController
+import com.dicek.app.feedback.LocalFeedbackController
 import com.dicek.app.navigation.AppNavHost
 import com.dicek.app.navigation.LoggingRouteInterceptor
 import com.dicek.app.navigation.RouteRegistry
@@ -29,6 +33,7 @@ fun App() {
     val themeController = rememberThemeController(
         storage = remember(storage) { PersistentThemeStorage(storage) },
     )
+    val feedbackController = remember { FeedbackController() }
 
     AppTheme(controller = themeController) {
         val authSession = remember(storage) { AuthSession(storage) }
@@ -48,10 +53,14 @@ fun App() {
             )
         }
 
-        AppNavHost(
-            registry = registry,
-            startRoute = HomeRoute,
-        )
+        CompositionLocalProvider(LocalFeedbackController provides feedbackController) {
+            AppFeedbackHost(controller = feedbackController) {
+                AppNavHost(
+                    registry = registry,
+                    startRoute = HomeRoute,
+                )
+            }
+        }
     }
 }
 

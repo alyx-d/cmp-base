@@ -1,5 +1,8 @@
 package com.dicek.app
 
+import com.dicek.app.architecture.UiState
+import com.dicek.app.architecture.toUiState
+import com.dicek.app.feedback.FeedbackController
 import com.dicek.app.logging.DefaultLogFormatter
 import com.dicek.app.logging.InMemoryLogSink
 import com.dicek.app.logging.LogEvent
@@ -73,5 +76,22 @@ class FoundationTest {
 
         val formatted = DefaultLogFormatter().format(sink.events[1])
         assertTrue(formatted.contains("[E/Net] third {status=500}"))
+    }
+
+    @Test
+    fun uiStateAndFeedbackControllerWork() {
+        val successState = AppResult.Success("ok").toUiState()
+        assertEquals(UiState.Content("ok"), successState)
+
+        val error = AppError.Network("timeout")
+        val errorState = AppResult.Failure(error).toUiState()
+        assertEquals(UiState.Error(error), errorState)
+
+        val feedback = FeedbackController()
+        assertFalse(feedback.isLoading)
+        feedback.showLoading()
+        assertTrue(feedback.isLoading)
+        feedback.hideLoading()
+        assertFalse(feedback.isLoading)
     }
 }
