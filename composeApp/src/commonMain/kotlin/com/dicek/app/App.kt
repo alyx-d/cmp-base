@@ -7,6 +7,12 @@ import com.dicek.app.features.home.HomeRoute
 import com.dicek.app.feedback.AppFeedbackHost
 import com.dicek.app.feedback.FeedbackController
 import com.dicek.app.feedback.LocalFeedbackController
+import com.dicek.app.i18n.LanguageController
+import com.dicek.app.i18n.LocalAppStrings
+import com.dicek.app.i18n.LocalLanguageController
+import com.dicek.app.i18n.ProvideAppLocale
+import com.dicek.app.i18n.currentSystemLanguageCode
+import com.dicek.app.i18n.resolveAppStrings
 import com.dicek.app.navigation.AppNavHost
 import com.dicek.app.navigation.RouteRegistry
 import com.dicek.app.theme.AppTheme
@@ -26,16 +32,27 @@ fun App() {
         configuration = koinConfiguration<AppKoinConfiguration>(),
     ) {
         val themeController = koinInject<ThemeController>()
+        val languageController = koinInject<LanguageController>()
         val feedbackController = koinInject<FeedbackController>()
         val routeRegistry = koinInject<RouteRegistry>()
+        val strings = resolveAppStrings(
+            language = languageController.language,
+            systemLanguageCode = currentSystemLanguageCode(),
+        )
 
-        CompositionLocalProvider(LocalFeedbackController provides feedbackController) {
-            AppTheme(controller = themeController) {
-                AppFeedbackHost(controller = feedbackController) {
-                    AppNavHost(
-                        registry = routeRegistry,
-                        startRoute = HomeRoute,
-                    )
+        CompositionLocalProvider(
+            LocalLanguageController provides languageController,
+            LocalAppStrings provides strings,
+            LocalFeedbackController provides feedbackController,
+        ) {
+            ProvideAppLocale(language = languageController.language) {
+                AppTheme(controller = themeController) {
+                    AppFeedbackHost(controller = feedbackController) {
+                        AppNavHost(
+                            registry = routeRegistry,
+                            startRoute = HomeRoute,
+                        )
+                    }
                 }
             }
         }

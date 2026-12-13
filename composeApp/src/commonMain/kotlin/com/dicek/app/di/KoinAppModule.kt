@@ -11,6 +11,7 @@ import com.dicek.app.features.home.HomeFeature
 import com.dicek.app.features.logging.LogViewerFeature
 import com.dicek.app.features.settings.SettingsFeature
 import com.dicek.app.feedback.FeedbackController
+import com.dicek.app.i18n.LanguageController
 import com.dicek.app.logging.AppLogger
 import com.dicek.app.navigation.LoggingRouteInterceptor
 import com.dicek.app.navigation.RouteRegistry
@@ -48,6 +49,10 @@ class KoinAppModule {
     @Single
     fun provideThemeController(storage: KeyValueStorage): ThemeController =
         createThemeController(storage = PersistentThemeStorage(storage))
+
+    @Single
+    fun provideLanguageController(storage: KeyValueStorage): LanguageController =
+        LanguageController(storage = storage)
 
     @Single
     fun provideFeedbackController(): FeedbackController = FeedbackController()

@@ -38,6 +38,7 @@ import com.dicek.app.features.form.FormRoute
 import com.dicek.app.features.logging.LogViewerRoute
 import com.dicek.app.features.settings.AboutDialogRoute
 import com.dicek.app.features.settings.SettingsRoute
+import com.dicek.app.i18n.appStrings
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
 import com.dicek.app.navigation.ParsedRouteUrl
@@ -94,6 +95,7 @@ private fun HomeScreen(
 ) {
     // 使用 rememberSaveable，验证在 Navigation 3 出栈/入栈期间页面状态保持
     var count by rememberSaveable { mutableIntStateOf(0) }
+    val strings = appStrings()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -109,13 +111,13 @@ private fun HomeScreen(
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = "Compose Multiplatform",
+                text = strings.appTitle,
                 style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "运行平台：${platformName()}",
+                text = strings.runningPlatform(platformName()),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -135,19 +137,19 @@ private fun HomeScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "已点击 $count 次",
+                        text = strings.clickCount(count),
                         style = MaterialTheme.typography.displaySmall,
                     )
                     Spacer(Modifier.height(16.dp))
                     Button(onClick = { count++ }) {
-                        Text("点我 +1")
+                        Text(strings.tapPlusOne)
                     }
                 }
             }
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "Navigation 3 可扩展路由演示",
+                text = strings.navDemoSection,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -162,22 +164,22 @@ private fun HomeScreen(
                 },
             ) {
                 FilledTonalButton(onClick = { onOpenDetail(count) }) {
-                    Text("参数路由 (Detail)")
+                    Text(strings.navDetail)
                 }
                 FilledTonalButton(onClick = onOpenProfile) {
-                    Text("鉴权拦截 (Profile)")
+                    Text(strings.navProfile)
                 }
                 OutlinedButton(onClick = onOpenSettings) {
-                    Text("设置与路由栈")
+                    Text(strings.navSettings)
                 }
                 OutlinedButton(onClick = onOpenAboutDialog) {
-                    Text("Dialog 路由")
+                    Text(strings.navDialog)
                 }
                 OutlinedButton(onClick = onOpenLogViewer) {
-                    Text("日志面板 (LogViewer)")
+                    Text(strings.navLogs)
                 }
                 FilledTonalButton(onClick = onOpenForm) {
-                    Text("输入框示例 (Form)")
+                    Text(strings.navForm)
                 }
             }
         }

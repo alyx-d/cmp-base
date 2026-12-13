@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
+import com.dicek.app.i18n.LanguageSwitcher
+import com.dicek.app.i18n.appStrings
 import com.dicek.app.navigation.AppRoute
 import com.dicek.app.navigation.Navigator
 import com.dicek.app.navigation.ParsedRouteUrl
@@ -82,6 +84,7 @@ private fun SettingsScreen(
     onOpenAboutDialog: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val strings = appStrings()
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
@@ -95,11 +98,13 @@ private fun SettingsScreen(
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = "设置与路由栈检查",
+                text = strings.settingsTitle,
                 style = MaterialTheme.typography.headlineSmall,
             )
             Spacer(Modifier.height(16.dp))
             ThemeModeSwitcher()
+            Spacer(Modifier.height(16.dp))
+            LanguageSwitcher()
             Spacer(Modifier.height(20.dp))
 
             Card(modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth()) {
@@ -127,7 +132,7 @@ private fun SettingsScreen(
                     Text("打开 Dialog 路由")
                 }
                 OutlinedButton(onClick = onBack) {
-                    Text("返回")
+                    Text(strings.back)
                 }
             }
         }
@@ -136,6 +141,7 @@ private fun SettingsScreen(
 
 @Composable
 private fun AboutDialogContent(onDismiss: () -> Unit) {
+    val strings = appStrings()
     Surface(
         shape = MaterialTheme.shapes.large,
         tonalElevation = 6.dp,
