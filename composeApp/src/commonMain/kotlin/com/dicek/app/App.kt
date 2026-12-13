@@ -8,8 +8,10 @@ import com.dicek.app.features.auth.AuthSession
 import com.dicek.app.features.detail.DetailFeature
 import com.dicek.app.features.home.HomeFeature
 import com.dicek.app.features.home.HomeRoute
+import com.dicek.app.features.logging.LogViewerFeature
 import com.dicek.app.features.settings.SettingsFeature
 import com.dicek.app.navigation.AppNavHost
+import com.dicek.app.navigation.LoggingRouteInterceptor
 import com.dicek.app.navigation.RouteRegistry
 import com.dicek.app.theme.AppTheme
 
@@ -29,8 +31,10 @@ fun App() {
                     DetailFeature,
                     AuthFeature(authSession),
                     SettingsFeature,
+                    LogViewerFeature,
                 ),
                 interceptors = listOf(
+                    LoggingRouteInterceptor(),
                     AuthInterceptor(authSession),
                 ),
             )

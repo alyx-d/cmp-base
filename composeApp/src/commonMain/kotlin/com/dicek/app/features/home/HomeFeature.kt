@@ -33,6 +33,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.dicek.app.features.auth.ProfileRoute
 import com.dicek.app.features.detail.DetailRoute
+import com.dicek.app.features.logging.LogViewerRoute
 import com.dicek.app.features.settings.AboutDialogRoute
 import com.dicek.app.features.settings.SettingsRoute
 import com.dicek.app.navigation.AppRoute
@@ -66,6 +67,7 @@ object HomeFeature : RouteFeature {
                 onOpenProfile = { navigator.navigate(ProfileRoute) },
                 onOpenSettings = { navigator.navigate(SettingsRoute) },
                 onOpenAboutDialog = { navigator.navigate(AboutDialogRoute) },
+                onOpenLogViewer = { navigator.navigate(LogViewerRoute) },
             )
         }
     }
@@ -78,6 +80,7 @@ private fun HomeScreen(
     onOpenProfile: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAboutDialog: () -> Unit,
+    onOpenLogViewer: () -> Unit,
 ) {
     // 使用 rememberSaveable，验证在 Navigation 3 出栈/入栈期间页面状态保持
     var count by rememberSaveable { mutableIntStateOf(0) }
@@ -156,6 +159,9 @@ private fun HomeScreen(
                 }
                 OutlinedButton(onClick = onOpenAboutDialog) {
                     Text("Dialog 路由")
+                }
+                OutlinedButton(onClick = onOpenLogViewer) {
+                    Text("日志面板 (LogViewer)")
                 }
             }
         }
